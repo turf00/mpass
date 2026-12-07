@@ -6,3 +6,4 @@ config.properties
 *.vault
 *.vault.tmp
 *.vault.lock
+.mpass-*.tmp
