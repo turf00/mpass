@@ -3,3 +3,5 @@
 vault.path=passwords.vault
 clipboard.clear.seconds=30
 lock.inactivity.seconds=300
+# Increase for high-resolution screens, decrease if your desktop already scales Java apps.
+ui.scale=1.5

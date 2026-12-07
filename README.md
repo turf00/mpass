@@ -26,8 +26,11 @@ The ordinary `mpass-1.0.0.jar` is **not** standalone.
 | `vault.path` | `passwords.vault` | Vault path, relative to the config directory unless absolute |
 | `clipboard.clear.seconds` | `30` | Clear the copied password after this many seconds, if unchanged |
 | `lock.inactivity.seconds` | `300` | Lock after this many seconds without application input |
+| `ui.scale` | `1.5` | Scale Swing fonts and preferred window sizes (0.75–3.0) |
 
-Both timeouts must be between 1 and 86400 seconds. Keep `config.properties`
+Both timeouts must be between 1 and 86400 seconds. If your desktop already
+scales Java applications, set `ui.scale=1.0` to avoid oversized controls. Restart
+the app after changing configuration. Keep `config.properties`
 free of secrets. The vault file is excluded from Git by `.gitignore` when its
 extension is `.vault`; do not commit vaults under other names either.
 

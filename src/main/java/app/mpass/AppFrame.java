@@ -60,8 +60,11 @@ public final class AppFrame extends JFrame {
         this.clipboard = new ClipboardGuard(config.clipboardSeconds());
         this.inactivity = new InactivityLock(config.inactivitySeconds(), this::lock);
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        setMinimumSize(new Dimension(640, 420));
-        setSize(800, 520);
+        var screen = UiSizing.availableScreen();
+        setMinimumSize(UiSizing.fit(UiSizing.pixels(680, config.uiScale()),
+                UiSizing.pixels(460, config.uiScale()), screen, 0.75));
+        setSize(UiSizing.fit(UiSizing.pixels(1000, config.uiScale()),
+                UiSizing.pixels(700, config.uiScale()), screen, 0.85));
         setLocationRelativeTo(null);
         content.add(gate, "gate");
         content.add(vaultPanel(), "vault");
@@ -145,7 +148,8 @@ public final class AppFrame extends JFrame {
 
     private JPanel vaultPanel() {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel actions = new JPanel(new GridLayout(0, 3, UiSizing.pixels(8, config.uiScale()),
+                UiSizing.pixels(8, config.uiScale())));
         button(actions, "Add", () -> edit(null));
         button(actions, "Edit", () -> { if (selected() != null) edit(selected()); });
         button(actions, "Delete", this::delete);
@@ -230,12 +234,16 @@ public final class AppFrame extends JFrame {
         DefaultTableModel model = new DefaultTableModel(new Object[] {"Key", "Value"}, 0);
         if (original != null) original.fields().forEach((key, value) -> model.addRow(new Object[] {key, value}));
         JTable table = new JTable(model);
+        table.setRowHeight(UiSizing.pixels(table.getRowHeight(), config.uiScale()));
         buttonRow(dialog, model, table, name, username, password, original);
         JPanel main = new JPanel(new BorderLayout(8, 8));
         main.add(fields, BorderLayout.NORTH);
         main.add(new JScrollPane(table), BorderLayout.CENTER);
         dialog.add(main, BorderLayout.CENTER);
-        dialog.setSize(560, 420);
+        dialog.setMinimumSize(UiSizing.fit(UiSizing.pixels(480, config.uiScale()),
+                UiSizing.pixels(340, config.uiScale()), UiSizing.availableScreen(), 0.7));
+        dialog.setSize(UiSizing.fit(Math.min(UiSizing.pixels(700, config.uiScale()), getWidth() - 40),
+                Math.min(UiSizing.pixels(520, config.uiScale()), getHeight() - 40), UiSizing.availableScreen(), 0.9));
         dialog.setLocationRelativeTo(this);
         dialog.addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent event) {
@@ -252,7 +260,8 @@ public final class AppFrame extends JFrame {
 
     private void buttonRow(JDialog dialog, DefaultTableModel model, JTable table, JTextField name,
                            JTextField username, JPasswordField password, Entry original) {
-        JPanel controls = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel controls = new JPanel(new GridLayout(0, 3, UiSizing.pixels(8, config.uiScale()),
+                UiSizing.pixels(8, config.uiScale())));
         button(controls, "Add field", () -> { if (!busy) model.addRow(new Object[] {"", ""}); });
         button(controls, "Remove field", () -> {
             if (!busy && table.getSelectedRow() >= 0) model.removeRow(table.getSelectedRow());
