@@ -5,7 +5,8 @@ A small Java 17 Swing password vault. The sole runtime library is Bouncy Castle
 
 ## Run
 
-1. Install Java 17 (or configure a Gradle Java 17 toolchain).
+1. Install Java 17 or a newer JDK supported by Gradle. The project compiles
+   with `--release 17`, so builds made on newer JDKs still target Java 17.
 2. Copy `config.properties.example` to `config.properties` in the directory from
    which you launch the app. Edit the values as needed. Do not commit this file.
 3. Run `./gradlew run`. On first run, create a vault and set a strong, unique

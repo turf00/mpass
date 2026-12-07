@@ -19,6 +19,11 @@ class ShadedJarTest {
             assertEquals("app.mpass.Main", file.getManifest().getMainAttributes().getValue("Main-Class"));
             assertEquals("true", file.getManifest().getMainAttributes().getValue("Multi-Release"));
             assertNotNull(file.getJarEntry("org/bouncycastle/crypto/generators/Argon2BytesGenerator.class"));
+            try (var in = new java.io.DataInputStream(file.getInputStream(file.getJarEntry("app/mpass/Main.class")))) {
+                assertEquals(0xCAFEBABE, in.readInt());
+                in.readUnsignedShort(); // minor class-file version
+                assertEquals(61, in.readUnsignedShort(), "Application classes must target Java 17");
+            }
         }
         String testClasses = ShadedJarProbe.class.getProtectionDomain().getCodeSource().getLocation().toURI().getPath();
         Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
