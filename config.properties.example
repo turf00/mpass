@@ -1,0 +1,5 @@
+# Copy this file to config.properties in the directory from which you launch mpass.
+# Relative vault paths are resolved against that directory.
+vault.path=passwords.vault
+clipboard.clear.seconds=30
+lock.inactivity.seconds=300
