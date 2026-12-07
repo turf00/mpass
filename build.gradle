@@ -25,6 +25,30 @@ application {
     mainClass = 'app.mpass.Main'
 }
 
+// A self-contained executable JAR without adding a build-time shading plugin.
+tasks.register('shadedJar', Jar) {
+    archiveClassifier = 'all'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes('Main-Class': application.mainClass.get(), 'Multi-Release': 'true')
+    }
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { zipTree(it) }
+    }
+    // Bouncy Castle's original JAR is signed; its signatures and manifest
+    // cannot be valid after repackaging. Retain multi-release classes.
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA',
+            'META-INF/INDEX.LIST', 'module-info.class',
+            'META-INF/versions/**/module-info.class'
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.named('shadedJar')
+}
+
 test {
     useJUnitPlatform()
+    dependsOn tasks.named('shadedJar')
+    systemProperty 'mpass.shadedJar', tasks.named('shadedJar').flatMap { it.archiveFile }.get().asFile.absolutePath
 }

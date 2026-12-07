@@ -15,6 +15,11 @@ A small Java 17 Swing password vault. The sole runtime library is Bouncy Castle
 distribution under `build/install/mpass`; launch its script **from the directory
 containing your `config.properties`**. Configuration is loaded once at startup.
 
+`./gradlew build` also produces the executable, self-contained
+`build/libs/mpass-1.0.0-all.jar`. After placing `config.properties` in your
+launch directory, run `java -jar /path/to/mpass-1.0.0-all.jar` with Java 17+.
+The ordinary `mpass-1.0.0.jar` is **not** standalone.
+
 | Property | Default | Meaning |
 | --- | --- | --- |
 | `vault.path` | `passwords.vault` | Vault path, relative to the config directory unless absolute |
