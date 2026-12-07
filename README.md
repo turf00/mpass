@@ -49,12 +49,17 @@ extension is `.vault`; do not commit vaults under other names either.
   Avoid leaving an editor open unattended. The manual Lock action in the editor
   confirms before discarding unfinished changes.
 - Right-click an entry to copy its username or password; both use the
-  configured clipboard timeout. The app clears its clipboard copy on timeout
+  configured clipboard timeout. If the clipboard is temporarily busy during
+  clearing, the app retries five times at one-second intervals. The app clears
+  its clipboard copy on timeout
   or lock **only if the clipboard
   still holds that exact value**. Other applications, clipboard managers, OS
   history, screenshots, memory dumps, and malware may retain passwords. Java
   strings and Swing controls cannot guarantee zeroization of all plaintext in
   memory; locking removes the app's active references and wipes its key array.
+- In the entry editor, use **Generate** to create a random password of 8–256
+  characters (24 by default). Generated passwords contain upper- and lowercase
+  letters, digits, and symbols. Save the entry before closing the editor.
 - Atomic file replacement is used where the filesystem supports it, with a
   non-atomic replacement fallback. Maintain separate backups against disk
   failure and corruption. The vault file has owner-only permissions on POSIX
@@ -64,7 +69,7 @@ extension is `.vault`; do not commit vaults under other names either.
 
 On a desktop session, test: create and unlock; add/edit/delete a record and
 arbitrary fields; search; change the master password and unlock with the new
-one; right-click entries to copy usernames and passwords and let the clipboard
+one; generate passwords of several lengths; right-click entries to copy usernames and passwords and let the clipboard
 expire; copy something else before expiry and
 confirm it remains; wait for the inactivity lock; keep an editor open past the
 timeout to confirm the timeout is paused; manually lock from the editor and

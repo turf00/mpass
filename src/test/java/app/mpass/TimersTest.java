@@ -38,6 +38,42 @@ class TimersTest {
         assertEquals("", clipboard.getData(DataFlavor.stringFlavor));
     }
 
+    @Test void clipboardRetriesTemporaryUnavailabilityThenClears() throws Exception {
+        BusyClipboard clipboard = new BusyClipboard();
+        ClipboardGuard guard = new ClipboardGuard(clipboard, 30, 1000, 5);
+        guard.copy("secret");
+        clipboard.failures = 2;
+        guard.clear();
+        guard.clear();
+        assertEquals("secret", clipboard.getData(DataFlavor.stringFlavor));
+        guard.clear();
+        assertEquals("", clipboard.getData(DataFlavor.stringFlavor));
+        assertEquals(3, clipboard.checks);
+    }
+
+    @Test void clipboardStopsAfterBoundedNumberOfRetries() throws Exception {
+        BusyClipboard clipboard = new BusyClipboard();
+        ClipboardGuard guard = new ClipboardGuard(clipboard, 30, 1000, 5);
+        guard.copy("secret");
+        clipboard.failures = 10;
+        for (int attempt = 0; attempt < 8; attempt++) guard.clear();
+        assertEquals(6, clipboard.checks); // initial attempt plus five retries
+        assertEquals("secret", clipboard.getData(DataFlavor.stringFlavor));
+    }
+
+    private static final class BusyClipboard extends Clipboard {
+        int failures;
+        int checks;
+
+        BusyClipboard() { super("busy-test"); }
+
+        @Override public boolean isDataFlavorAvailable(DataFlavor flavor) {
+            checks++;
+            if (failures-- > 0) throw new IllegalStateException("Clipboard is temporarily busy");
+            return super.isDataFlavorAvailable(flavor);
+        }
+    }
+
     @Test void editingPausesTimeoutAndResumeRestartsIt() {
         AtomicLong now = new AtomicLong();
         AtomicInteger locks = new AtomicInteger();

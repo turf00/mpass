@@ -255,11 +255,32 @@ public final class AppFrame extends JFrame {
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         JTextField name = new JTextField(original == null ? "" : original.name(), 30);
         JTextField username = new JTextField(original == null ? "" : original.username(), 30);
-        JPasswordField password = new JPasswordField(original == null ? "" : original.password(), 30);
+        JPasswordField password = new JPasswordField(original == null ? "" : original.password(), 18);
+        JPanel passwordControls = new JPanel(new BorderLayout(UiSizing.pixels(8, config.uiScale()), 0));
+        JButton generate = new JButton("Generate");
+        generate.addActionListener(event -> {
+            String requested = JOptionPane.showInputDialog(dialog,
+                    "Password length (" + PasswordGenerator.MIN_LENGTH + "–" + PasswordGenerator.MAX_LENGTH + "):",
+                    Integer.toString(PasswordGenerator.DEFAULT_LENGTH));
+            if (requested == null) return;
+            try {
+                char[] generated = PasswordGenerator.generate(Integer.parseInt(requested.trim()));
+                try {
+                    password.setText(new String(generated));
+                } finally {
+                    Arrays.fill(generated, '\0');
+                }
+            } catch (IllegalArgumentException ex) {
+                error("Password length must be a number between " + PasswordGenerator.MIN_LENGTH
+                        + " and " + PasswordGenerator.MAX_LENGTH + ".");
+            }
+        });
+        passwordControls.add(password, BorderLayout.CENTER);
+        passwordControls.add(generate, BorderLayout.EAST);
         JPanel fields = new JPanel(new GridLayout(0, 2, 8, 8));
         fields.add(new JLabel("Name")); fields.add(name);
         fields.add(new JLabel("Username")); fields.add(username);
-        fields.add(new JLabel("Password")); fields.add(password);
+        fields.add(new JLabel("Password")); fields.add(passwordControls);
         DefaultTableModel model = new DefaultTableModel(new Object[] {"Key", "Value"}, 0);
         if (original != null) original.fields().forEach((key, value) -> model.addRow(new Object[] {key, value}));
         JTable table = new JTable(model);
