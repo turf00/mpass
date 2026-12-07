@@ -21,6 +21,10 @@ class TimersTest {
         clipboard.setContents(new StringSelection("user's later copy"), null);
         guard.clear();
         assertEquals("user's later copy", clipboard.getData(DataFlavor.stringFlavor));
+        guard.copy("secret");
+        guard.copy("username");
+        guard.clear();
+        assertEquals("", clipboard.getData(DataFlavor.stringFlavor));
     }
 
     @Test void clipboardClearsAfterConfiguredDelay() throws Exception {

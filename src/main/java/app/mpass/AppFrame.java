@@ -28,6 +28,8 @@ import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JPopupMenu;
+import javax.swing.JMenuItem;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -170,6 +172,23 @@ public final class AppFrame extends JFrame {
         });
         entryList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         entryList.addMouseListener(new java.awt.event.MouseAdapter() {
+            private void showEntryMenu(java.awt.event.MouseEvent event) {
+                if (!event.isPopupTrigger()) return;
+                int index = entryList.locationToIndex(event.getPoint());
+                if (index < 0 || !entryList.getCellBounds(index, index).contains(event.getPoint())) return;
+                entryList.setSelectedIndex(index);
+                JPopupMenu menu = new JPopupMenu();
+                JMenuItem username = new JMenuItem("Copy username");
+                username.addActionListener(action -> copyUsername());
+                menu.add(username);
+                JMenuItem password = new JMenuItem("Copy password");
+                password.addActionListener(action -> copyPassword());
+                menu.add(password);
+                menu.show(entryList, event.getX(), event.getY());
+            }
+
+            @Override public void mousePressed(java.awt.event.MouseEvent event) { showEntryMenu(event); }
+            @Override public void mouseReleased(java.awt.event.MouseEvent event) { showEntryMenu(event); }
             @Override public void mouseClicked(java.awt.event.MouseEvent event) {
                 if (event.getClickCount() == 2 && selected() != null) edit(selected());
             }
@@ -200,9 +219,19 @@ public final class AppFrame extends JFrame {
     private void copyPassword() {
         Entry entry = selected();
         if (entry == null) return;
+        copyText(entry.password(), "Password");
+    }
+
+    private void copyUsername() {
+        Entry entry = selected();
+        if (entry == null) return;
+        copyText(entry.username(), "Username");
+    }
+
+    private void copyText(String text, String label) {
         try {
-            clipboard.copy(entry.password());
-            status.setText("Password copied; clipboard clears in " + config.clipboardSeconds() + " seconds.");
+            clipboard.copy(text);
+            status.setText(label + " copied; clipboard clears in " + config.clipboardSeconds() + " seconds.");
         } catch (IllegalStateException ex) {
             error("Clipboard is currently unavailable.");
         }

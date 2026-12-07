@@ -48,7 +48,9 @@ extension is `.vault`; do not commit vaults under other names either.
 - An open entry editor prevents automatic inactivity locking until it closes.
   Avoid leaving an editor open unattended. The manual Lock action in the editor
   confirms before discarding unfinished changes.
-- The app clears its clipboard copy on timeout or lock **only if the clipboard
+- Right-click an entry to copy its username or password; both use the
+  configured clipboard timeout. The app clears its clipboard copy on timeout
+  or lock **only if the clipboard
   still holds that exact value**. Other applications, clipboard managers, OS
   history, screenshots, memory dumps, and malware may retain passwords. Java
   strings and Swing controls cannot guarantee zeroization of all plaintext in
@@ -62,7 +64,8 @@ extension is `.vault`; do not commit vaults under other names either.
 
 On a desktop session, test: create and unlock; add/edit/delete a record and
 arbitrary fields; search; change the master password and unlock with the new
-one; copy and let the clipboard expire; copy something else before expiry and
+one; right-click entries to copy usernames and passwords and let the clipboard
+expire; copy something else before expiry and
 confirm it remains; wait for the inactivity lock; keep an editor open past the
 timeout to confirm the timeout is paused; manually lock from the editor and
 verify the confirmation dialog.

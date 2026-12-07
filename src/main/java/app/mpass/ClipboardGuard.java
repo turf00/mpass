@@ -6,7 +6,7 @@ import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 import javax.swing.Timer;
 
-/** Only clears clipboard contents that still match the last password copied by this app. */
+/** Only clears clipboard contents that still match the last text copied by this app. */
 public final class ClipboardGuard {
     private final Clipboard clipboard;
     private final int delayMillis;
@@ -22,10 +22,10 @@ public final class ClipboardGuard {
         this.delayMillis = Math.multiplyExact(seconds, 1000);
     }
 
-    public void copy(String password) {
-        clipboard.setContents(new StringSelection(password), null);
+    public void copy(String text) {
+        clipboard.setContents(new StringSelection(text), null);
         if (timer != null) timer.stop();
-        copied = password;
+        copied = text;
         timer = new Timer(delayMillis, event -> clear());
         timer.setRepeats(false);
         timer.start();
